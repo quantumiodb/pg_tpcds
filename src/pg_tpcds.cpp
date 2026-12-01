@@ -167,7 +167,11 @@ static PGconn* doConnect(void) {
   PGconn* conn;
 
   char connstr[1024];
-  snprintf(connstr, sizeof(connstr), "dbname='%s' port=%d", get_database_name(MyDatabaseId), PostPortNumber);
+  // The loader issues batched multi-row INSERT ... VALUES statements; ORCA
+  // spends ~2.5x longer than the planner on each of them, so load with the
+  // planner.
+  snprintf(connstr, sizeof(connstr), "dbname='%s' port=%d options='-c optimizer=off'",
+           get_database_name(MyDatabaseId), PostPortNumber);
 
   conn = PQconnectdb(connstr);
 
